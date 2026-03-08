@@ -7,7 +7,16 @@ export interface LoginResponse {
   message: string;
   statusCode: number;
   data: {
-    access_token: string;
+    user: {
+      id: string;
+      email: string;
+      roleId: number;
+    };
+    company?: {
+      id: string;
+      name: string;
+    };
+    token: string;
   };
 }
 
@@ -23,6 +32,14 @@ export interface RegisterRequest {
 export interface AuthResponse {
   message: string;
   statusCode: number;
+  data: {
+    user: {
+      id: string;
+      name: string;
+      email: string;
+      roleId: number;
+    };
+  };
 }
 
 export interface User {

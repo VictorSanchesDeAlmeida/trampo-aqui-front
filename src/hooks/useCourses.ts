@@ -21,8 +21,8 @@ export function useCourses(params?: SearchParams) {
         setLoading(true);
         setError(null);
         const response = await courseService.getAll(params);
-        setCourses(response.data);
-        setPagination(response.pagination);
+        setCourses(response.data.items);
+        setPagination(response.data.pagination);
       } catch (err) {
         setError('Erro ao carregar cursos');
         console.error('Erro ao carregar cursos:', err);
@@ -45,8 +45,8 @@ export function useCourses(params?: SearchParams) {
           setLoading(true);
           setError(null);
           const response = await courseService.getAll(params);
-          setCourses(response.data);
-          setPagination(response.pagination);
+          setCourses(response.data.items);
+          setPagination(response.data.pagination);
         } catch (err) {
           setError('Erro ao carregar cursos');
           console.error('Erro ao carregar cursos:', err);

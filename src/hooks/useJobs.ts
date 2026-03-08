@@ -21,8 +21,8 @@ export function useJobs(params?: SearchParams) {
         setLoading(true);
         setError(null);
         const response = await jobService.getAll(params);
-        setJobs(response.data);
-        setPagination(response.pagination);
+        setJobs(response.data.items);
+        setPagination(response.data.pagination);
       } catch (err) {
         setError('Erro ao carregar vagas');
         console.error('Erro ao carregar vagas:', err);
@@ -45,8 +45,8 @@ export function useJobs(params?: SearchParams) {
           setLoading(true);
           setError(null);
           const response = await jobService.getAll(params);
-          setJobs(response.data);
-          setPagination(response.pagination);
+          setJobs(response.data.items);
+          setPagination(response.data.pagination);
         } catch (err) {
           setError('Erro ao carregar vagas');
           console.error('Erro ao carregar vagas:', err);

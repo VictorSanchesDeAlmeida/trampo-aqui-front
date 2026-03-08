@@ -60,8 +60,10 @@ export interface PaginationMeta {
 export interface PaginatedResponse<T> {
   message: string;
   statusCode: number;
-  data: T[];
-  pagination: PaginationMeta;
+  data: {
+    items: T[];
+    pagination: PaginationMeta;
+  };
 }
 
 export interface ApiResponse<T> {

@@ -23,7 +23,7 @@ export function JobsList() {
   }, [user]);
 
   const fetchJobs = async () => {
-    if (!user) return;
+    if (!user || !user.company) return;
 
     try {
       setLoading(true);
@@ -31,13 +31,14 @@ export function JobsList() {
       
       // Buscar vagas da empresa do usuário
       const response = await jobService.getAll({
-        companyId: user.id, // Temporário - seria o ID da empresa
+        companyId: user.company.id,
         limit: 50,
       });
       
-      setJobs(response.data);
-    } catch (err: any) {
-      const message = err.response?.data?.message || 'Erro ao carregar vagas';
+      setJobs(response.data.items);
+    } catch (err: unknown) {
+      const errorMessage = (err as { response?: { data?: { message?: string } } })?.response?.data?.message;
+      const message = errorMessage || 'Erro ao carregar vagas';
       setError(message);
     } finally {
       setLoading(false);
@@ -52,8 +53,9 @@ export function JobsList() {
     try {
       await jobService.delete(jobId);
       setJobs(jobs.filter(job => job.id !== jobId));
-    } catch (err: any) {
-      const message = err.response?.data?.message || 'Erro ao excluir vaga';
+    } catch (err: unknown) {
+      const errorMessage = (err as { response?: { data?: { message?: string } } })?.response?.data?.message;
+      const message = errorMessage || 'Erro ao excluir vaga';
       setError(message);
     }
   };
@@ -63,6 +65,19 @@ export function JobsList() {
       <div className="flex items-center justify-center p-8">
         <Loader2 className="h-8 w-8 animate-spin" />
       </div>
+    );
+  }
+
+  if (!user?.company) {
+    return (
+      <Alert>
+        <AlertDescription>
+          Você precisa estar associado a uma empresa para gerenciar vagas.
+          <a href="/auth/register/empresa" className="underline ml-1">
+            Cadastre sua empresa
+          </a>
+        </AlertDescription>
+      </Alert>
     );
   }
 

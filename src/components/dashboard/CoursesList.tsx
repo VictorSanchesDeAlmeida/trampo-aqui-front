@@ -23,7 +23,7 @@ export function CoursesList() {
   }, [user]);
 
   const fetchCourses = async () => {
-    if (!user) return;
+    if (!user || !user.company) return;
 
     try {
       setLoading(true);
@@ -31,13 +31,14 @@ export function CoursesList() {
       
       // Buscar cursos da empresa do usuário
       const response = await courseService.getAll({
-        companyId: user.id, // Temporário - seria o ID da empresa
+        companyId: user.company.id,
         limit: 50,
       });
       
-      setCourses(response.data);
-    } catch (err: any) {
-      const message = err.response?.data?.message || 'Erro ao carregar cursos';
+      setCourses(response.data.items);
+    } catch (err: unknown) {
+      const errorMessage = (err as { response?: { data?: { message?: string } } })?.response?.data?.message;
+      const message = errorMessage || 'Erro ao carregar cursos';
       setError(message);
     } finally {
       setLoading(false);
@@ -52,8 +53,9 @@ export function CoursesList() {
     try {
       await courseService.delete(courseId);
       setCourses(courses.filter(course => course.id !== courseId));
-    } catch (err: any) {
-      const message = err.response?.data?.message || 'Erro ao excluir curso';
+    } catch (err: unknown) {
+      const errorMessage = (err as { response?: { data?: { message?: string } } })?.response?.data?.message;
+      const message = errorMessage || 'Erro ao excluir curso';
       setError(message);
     }
   };
@@ -63,6 +65,19 @@ export function CoursesList() {
       <div className="flex items-center justify-center p-8">
         <Loader2 className="h-8 w-8 animate-spin" />
       </div>
+    );
+  }
+
+  if (!user?.company) {
+    return (
+      <Alert>
+        <AlertDescription>
+          Você precisa estar associado a uma empresa para gerenciar cursos.
+          <a href="/auth/register/empresa" className="underline ml-1">
+            Cadastre sua empresa
+          </a>
+        </AlertDescription>
+      </Alert>
     );
   }
 

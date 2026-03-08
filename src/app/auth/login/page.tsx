@@ -13,6 +13,7 @@ import { Label } from '@/components/ui/label';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { useAuth } from '@/context/AuthContext';
 import { authService } from '@/services';
+import { UserRole } from '@/types';
 import { Loader2, Eye, EyeOff } from 'lucide-react';
 
 const loginSchema = z.object({
@@ -43,7 +44,12 @@ export default function LoginPage() {
       setError(null);
 
       const response = await authService.login(data);
-      login(response.data.access_token);
+      login(response.data.token, {
+        id: response.data.user.id,
+        email: response.data.user.email,
+        roleId: response.data.user.roleId as UserRole,
+        company: response.data.company,
+      });
       
       router.push('/');
     } catch (err: any) {

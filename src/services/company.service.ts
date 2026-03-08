@@ -6,8 +6,9 @@ import type {
 } from '@/types';
 
 export class CompanyService {
-  static async create(companyData: CreateCompanyRequest): Promise<ApiResponse> {
-    const response = await httpClient.post<ApiResponse>('/companies', companyData);
+  static async create(companyData: CreateCompanyRequest, token?: string): Promise<ApiResponse> {
+    const headers = token ? { Authorization: `Bearer ${token}` } : undefined;
+    const response = await httpClient.post<ApiResponse>('/companies', companyData, headers);
     return response.data;
   }
 

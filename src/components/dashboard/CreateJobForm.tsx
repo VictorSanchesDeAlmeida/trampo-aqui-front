@@ -6,6 +6,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { useAuth } from '@/context/AuthContext';
 import { jobService } from '@/services';
+import { UserRole } from '@/types';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -26,9 +27,36 @@ interface CreateJobFormProps {
 }
 
 export function CreateJobForm({ onCancel, onSuccess }: CreateJobFormProps) {
-  const { user } = useAuth();
+  const { user, hasRole } = useAuth();
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  // Verificar se o usuário tem permissão e empresa para criar vagas
+  if (!hasRole(UserRole.COMPANY)) {
+    return (
+      <Alert variant="destructive">
+        <AlertDescription>
+          Apenas usuários empresariais podem criar vagas. 
+          <a href="/auth/register/empresa" className="underline ml-1">
+            Cadastre-se como empresa
+          </a>
+        </AlertDescription>
+      </Alert>
+    );
+  }
+
+  if (!user?.company) {
+    return (
+      <Alert variant="destructive">
+        <AlertDescription>
+          Você precisa estar associado a uma empresa para criar vagas.
+          <a href="/auth/register/empresa" className="underline ml-1">
+            Cadastre sua empresa
+          </a>
+        </AlertDescription>
+      </Alert>
+    );
+  }
 
   const {
     register,
@@ -40,25 +68,34 @@ export function CreateJobForm({ onCancel, onSuccess }: CreateJobFormProps) {
   });
 
   const onSubmit = async (data: CreateJobFormData) => {
-    if (!user) return;
+    if (!user || !user.company) {
+      setError('Você precisa estar associado a uma empresa para criar vagas.');
+      return;
+    }
 
     try {
       setIsLoading(true);
       setError(null);
 
-      // Para simplificar, vou assumir que o usuário tem uma empresa
-      // Em uma implementação real, você buscaria a empresa do usuário
       await jobService.create({
         ...data,
-        companyId: user.id, // Temporário - seria o ID da empresa
+        companyId: user.company.id,
       });
 
       reset();
       onSuccess?.();
       onCancel();
-    } catch (err: any) {
-      const message = err.response?.data?.message || 'Erro ao criar vaga';
-      setError(Array.isArray(message) ? message.join(', ') : message);
+    } catch (err: unknown) {
+      const errorResponse = (err as { response?: { data?: { message?: string | string[] }, status?: number } })?.response;
+      const message = errorResponse?.data?.message || 'Erro ao criar vaga';
+      
+      if (errorResponse?.status === 401 || errorResponse?.status === 403) {
+        setError('Você não tem permissão para criar vagas. Verifique se sua conta está configurada como empresa.');
+      } else if (errorResponse?.status === 404) {
+        setError('Empresa não encontrada. Entre em contato com o suporte.');
+      } else {
+        setError(Array.isArray(message) ? message.join(', ') : message);
+      }
     } finally {
       setIsLoading(false);
     }

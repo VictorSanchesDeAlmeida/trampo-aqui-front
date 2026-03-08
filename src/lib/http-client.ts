@@ -1,7 +1,7 @@
 import axios, { AxiosInstance, AxiosResponse } from 'axios';
 import Cookies from 'js-cookie';
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3000';
+const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3333/v1';
 
 class HttpClient {
   private instance: AxiosInstance;
@@ -40,10 +40,15 @@ class HttpClient {
       },
       (error) => {
         if (error.response?.status === 401) {
-          // Token inválido ou expirado
-          Cookies.remove('token');
-          if (typeof window !== 'undefined') {
-            window.location.href = '/auth/login';
+          // Apenas remove token e redireciona se for um erro de token inválido
+          if (error.response?.data?.message?.includes?.('token') || 
+              error.response?.data?.message?.includes?.('unauthorized') ||
+              error.response?.data?.message?.includes?.('expired')) {
+            Cookies.remove('token');
+            Cookies.remove('user');
+            if (typeof window !== 'undefined') {
+              window.location.href = '/auth/login';
+            }
           }
         }
         return Promise.reject(error);
@@ -51,15 +56,15 @@ class HttpClient {
     );
   }
 
-  async get<T>(url: string, params?: any): Promise<AxiosResponse<T>> {
+  async get<T>(url: string, params?: unknown): Promise<AxiosResponse<T>> {
     return this.instance.get(url, { params });
   }
 
-  async post<T>(url: string, data?: any): Promise<AxiosResponse<T>> {
-    return this.instance.post(url, data);
+  async post<T>(url: string, data?: unknown, customHeaders?: Record<string, string>): Promise<AxiosResponse<T>> {
+    return this.instance.post(url, data, { headers: customHeaders });
   }
 
-  async put<T>(url: string, data?: any): Promise<AxiosResponse<T>> {
+  async put<T>(url: string, data?: unknown): Promise<AxiosResponse<T>> {
     return this.instance.put(url, data);
   }
 

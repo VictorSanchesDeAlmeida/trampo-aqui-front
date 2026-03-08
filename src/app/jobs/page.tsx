@@ -75,7 +75,7 @@ export default function JobsPage() {
           <div className="space-y-4">
             <div className="flex items-center justify-between">
               <p className="text-sm text-muted-foreground">
-                {pagination.total} {pagination.total === 1 ? 'vaga encontrada' : 'vagas encontradas'}
+                {pagination?.total || 0} {(pagination?.total || 0) === 1 ? 'vaga encontrada' : 'vagas encontradas'}
               </p>
               {searchTitle && (
                 <Badge variant="secondary">
@@ -123,7 +123,7 @@ export default function JobsPage() {
                 </div>
 
                 {/* Pagination */}
-                {pagination.totalPages > 1 && (
+                {(pagination?.totalPages || 0) > 1 && (
                   <div className="flex items-center justify-between">
                     <Button
                       variant="outline"
@@ -136,14 +136,14 @@ export default function JobsPage() {
                     
                     <div className="flex items-center gap-2">
                       <span className="text-sm text-muted-foreground">
-                        Página {currentPage} de {pagination.totalPages}
+                        Página {currentPage} de {pagination?.totalPages || 1}
                       </span>
                     </div>
                     
                     <Button
                       variant="outline"
                       onClick={() => setCurrentPage(currentPage + 1)}
-                      disabled={currentPage === pagination.totalPages}
+                      disabled={currentPage === (pagination?.totalPages || 1)}
                     >
                       Próximo
                       <ChevronRight className="h-4 w-4 ml-1" />
